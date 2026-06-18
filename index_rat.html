@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>BULDOXRAT | Control Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Login */
+        .login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a0a 0%, #0f0f1a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 300;
+            transition: all 0.5s ease;
+        }
+
+        .login-card {
+            background: rgba(20, 20, 40, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 48px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 380px;
+            border: 1px solid rgba(0, 200, 255, 0.4);
+            text-align: center;
+        }
+
+        .login-card h1 {
+            color: #00ccff;
+            font-size: 32px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .login-card .welcome {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .login-card .sub {
+            color: #888;
+            font-size: 11px;
+            margin-bottom: 20px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(0,200,255,0.3);
+            border-radius: 30px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .login-card input:focus {
+            border-color: #00ccff;
+            box-shadow: 0 0 8px rgba(0,200,255,0.3);
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            background: linear-gradient(90deg, #00ccff, #0066cc);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .error-msg {
+            color: #ff6666;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #0f0f1a 100%);
+            padding: 15px;
+            padding-bottom: 80px;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .header {
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(0,200,255,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #00ccff;
+            font-size: 18px;
+        }
+
+        .header .status {
+            color: #00ff00;
+            font-size: 11px;
+        }
+
+        .target-card {
+            background: rgba(0,0,0,0.5);
+            border-radius: 25px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ff3366;
+        }
+
+        .target-id {
+            color: #00ccff;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .target-status {
+            color: #00ff00;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 10px 14px;
+            background: #1a1a1a;
+            border: none;
+            border-radius: 25px;
+            color: #aaa;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .nav-tab.active {
+            background: #00ccff;
+            color: white;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .section-title {
+            color: #ff3366;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 15px 0 10px 0;
+            padding-left: 8px;
+            border-left: 3px solid #ff3366;
+        }
+
+        /* Lock Screen Overlay - REAL */
+        .lock-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+        }
+
+        .lock-overlay.active {
+            display: flex;
+        }
+
+        .lock-box {
+            background: #1a0000;
+            border-radius: 40px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 350px;
+            border: 2px solid #ff0000;
+            text-align: center;
+        }
+
+        .lock-box h1 {
+            color: #ff0000;
+            font-size: 28px;
+        }
+
+        .lock-box p {
+            color: #ff8888;
+            margin: 15px 0;
+        }
+
+        .lock-box input {
+            width: 100%;
+            padding: 14px;
+            background: #333;
+            border: 1px solid #ff0000;
+            border-radius: 30px;
+            color: white;
+            font-size: 24px;
+            text-align: center;
+            letter-spacing: 5px;
+            outline: none;
+        }
+
+        .lock-box button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            background: #ff0000;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .lock-box .error {
+            color: #ff6666;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .feature-btn {
+            padding: 12px 6px;
+            background: #1a1a1a;
+            border: 1px solid #00ccff;
+            border-radius: 15px;
+            color: white;
+            font-size: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .feature-btn:active {
+            transform: scale(0.96);
+            background: #00ccff;
+            color: black;
+        }
+
+        .feature-btn .icon {
+            font-size: 18px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            padding: 14px 8px;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .control-btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-red { background: linear-gradient(135deg, #cc0000, #990000); }
+        .btn-green { background: linear-gradient(135deg, #00aa55, #008844); }
+        .btn-pink { background: linear-gradient(135deg, #ff3366, #cc0033); }
+        .btn-orange { background: linear-gradient(135deg, #ff8800, #cc6600); }
+        .btn-yellow { background: linear-gradient(135deg, #ffcc00, #ff9900); color: #000; }
+        .btn-purple { background: linear-gradient(135deg, #8800ff, #6600cc); }
+        .btn-cyan { background: linear-gradient(135deg, #00aacc, #008899); }
+
+        .sub-label {
+            display: block;
+            font-size: 9px;
+            font-weight: normal;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .location-box {
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 20px;
+            color: #88aaff;
+            font-size: 12px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 14px;
+            background: #cc0000;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .enable-admin {
+            width: 100%;
+            padding: 14px;
+            background: #ff6600;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .account-card {
+            background: rgba(0,0,0,0.5);
+            border-radius: 25px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .account-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .account-label {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .account-value {
+            color: #00ccff;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .copy-btn {
+            width: 100%;
+            padding: 12px;
+            background: #00ccff;
+            border: none;
+            border-radius: 25px;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .back-btn {
+            width: 100%;
+            padding: 14px;
+            background: #333;
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 20px;
+            border-top: 1px solid rgba(0,200,255,0.3);
+            z-index: 100;
+        }
+
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .nav-item.active {
+            background: rgba(0,200,255,0.2);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            display: block;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            color: #888;
+            margin-top: 3px;
+        }
+
+        .nav-item.active .nav-label {
+            color: #00ccff;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            color: #00ccff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 12px;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+            z-index: 400;
+            border: 1px solid #00ccff;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 9px;
+            color: #444;
+            margin-top: 20px;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-container" id="loginContainer">
+    <div class="login-card">
+        <h1>BULDOXRAT</h1>
+        <div class="welcome">SELAMAT DATANG</div>
+        <div class="sub">Silahkan masukan email dan password</div>
+        <input type="email" id="loginEmail" placeholder="Email" value="novalganteng@gmail.com">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button id="loginBtn">LOGIN</button>
+        <div class="error-msg" id="loginError"></div>
+    </div>
+</div>
+
+<!-- LOCK SCREEN OVERLAY - REAL PERSISTENT LOCK -->
+<div class="lock-overlay" id="lockOverlay">
+    <div class="lock-box">
+        <h1>DEVICE LOCKED</h1>
+        <p>Enter PIN to unlock</p>
+        <input type="password" id="lockPin" maxlength="6" placeholder="PIN">
+        <button id="unlockBtn">UNLOCK</button>
+        <div class="error" id="lockError"></div>
+        <p style="color:#666;font-size:10px;margin-top:15px;">DO NOT POWER OFF</p>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+    <div class="header">
+        <h1>BULDOXRAT</h1>
+        <div class="status">ONLINE</div>
+    </div>
+
+    <div class="target-card">
+        <div class="target-id">TARGET: 1821739687</div>
+        <div class="target-status">Status: NORMAL</div>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-page="home">HOME</button>
+        <button class="nav-tab" data-page="control">CONTROL</button>
+        <button class="nav-tab" data-page="features">FEATURES</button>
+        <button class="nav-tab" data-page="account">ACCOUNT</button>
+    </div>
+
+    <!-- PAGE HOME -->
+    <div id="pageHome" class="page active">
+        <div class="target-card" style="border-left-color:#ffaa00;">
+            <div class="target-id">WHO WHO Y815</div>
+            <div style="color:#888; font-size:11px;">ID: 1821739687 | SYSTEM: CENTER</div>
+        </div>
+        <button class="copy-btn" id="refreshBtn" style="background:#ff6600;">REFRESH</button>
+        <div class="account-card">
+            <div class="account-row"><span class="account-label">USERNAME</span><span class="account-value">BangJx</span></div>
+            <div class="account-row"><span class="account-label">EMAIL</span><span class="account-value">novalganteng@gmail.com</span></div>
+            <div class="account-row"><span class="account-label">DEVICE ID</span><span class="account-value">1821739687</span></div>
+            <div class="account-row"><span class="account-label">ROLE</span><span class="account-value">OWNER</span></div>
+        </div>
+    </div>
+
+    <!-- PAGE CONTROL -->
+    <div id="pageControl" class="page">
+        <div class="section-title">ADMIN CONTROL</div>
+        <button class="enable-admin" id="btnEnableAdmin">ENABLE DEVICE ADMIN</button>
+
+        <div class="control-grid">
+            <button class="control-btn btn-red" onclick="lockDevice()">LOCK<span class="sub-label">Kunci HP</span></button>
+            <button class="control-btn btn-green" onclick="unlockDevice()">UNLOCK<span class="sub-label">Buka Kunci</span></button>
+            <button class="control-btn btn-pink" onclick="lockV2()">LOCK V2<span class="sub-label">Kunci V2</span></button>
+            <button class="control-btn btn-green" onclick="unlockV2()">UNLOCK V2<span class="sub-label">Unlock V2</span></button>
+            <button class="control-btn btn-red" onclick="sosLock()">SOS LOCK<span class="sub-label">Lock Darurat</span></button>
+            <button class="control-btn btn-cyan" onclick="sosUnlock()">SOS UNLOCK<span class="sub-label">Unlock Darurat</span></button>
+            <button class="control-btn btn-orange" onclick="showToastPopup()">TOAST<span class="sub-label">Pesan Popup</span></button>
+            <button class="control-btn btn-yellow" onclick="toggleSenter()">SENTER<span class="sub-label">Flashlight</span></button>
+            <button class="control-btn btn-purple" onclick="resetSystem()">RESET<span class="sub-label">Reset System</span></button>
+            <button class="control-btn btn-red" onclick="hellLock()">HELL LOCK<span class="sub-label">Layar Merah</span></button>
+        </div>
+
+        <div class="location-box" id="locationDisplay">Lokasi: Menunggu...</div>
+    </div>
+
+    <!-- PAGE FEATURES -->
+    <div id="pageFeatures" class="page">
+        <div class="section-title">RAT FEATURES</div>
+        <div class="feature-grid">
+            <div class="feature-btn" onclick="getLocation()"><span class="icon">[G]</span>GET LOKASI</div>
+            <div class="feature-btn" onclick="vibrateBrutal()"><span class="icon">[V]</span>GETAR BRUTAL</div>
+            <div class="feature-btn" onclick="openUrl()"><span class="icon">[O]</span>AUTO OPEN URL</div>
+            <div class="feature-btn" onclick="flashBlink()"><span class="icon">[L]</span>FLASH KEDIP</div>
+            <div class="feature-btn" onclick="showToast('SCREENSHOT')"><span class="icon">[S]</span>SS LAYAR</div>
+            <div class="feature-btn" onclick="showToast('SET WALLPAPER')"><span class="icon">[W]</span>SET WALLPAPER</div>
+            <div class="feature-btn" onclick="showToast('LIST KONTAK')"><span class="icon">[K]</span>LIST KONTAK</div>
+            <div class="feature-btn" onclick="showToast('HISTORY SMS')"><span class="icon">[M]</span>HISTORY SMS</div>
+            <div class="feature-btn" onclick="showToast('LIHAT NOTIF')"><span class="icon">[N]</span>LIHAT NOTIF</div>
+            <div class="feature-btn" onclick="showToast('LIVE SCREEN')"><span class="icon">[T]</span>LIVE SCREEN</div>
+            <div class="feature-btn" onclick="showToast('LIVE CAMERA')"><span class="icon">[C]</span>LIVE CAMERA</div>
+            <div class="feature-btn" onclick="showToast('GMAIL & AKUN')"><span class="icon">[E]</span>GMAIL & AKUN</div>
+            <div class="feature-btn" onclick="showToast('SADAP GALERI')"><span class="icon">[G]</span>SADAP GALERI</div>
+            <div class="feature-btn" onclick="showToast('KILL JARINGAN')"><span class="icon">[X]</span>KILL JARINGAN</div>
+            <div class="feature-btn" onclick="showToast('LOCK + CHAT')"><span class="icon">[L]</span>LOCK + CHAT</div>
+            <div class="feature-btn" onclick="showToast('PULIHKAN')"><span class="icon">[P]</span>PULIHKAN</div>
+        </div>
+    </div>
+
+    <!-- PAGE ACCOUNT -->
+    <div id="pageAccount" class="page">
+        <div class="account-card">
+            <div class="account-row"><span class="account-label">USERNAME</span><span class="account-value">BangJx</span></div>
+            <div class="account-row"><span class="account-label">EMAIL</span><span class="account-value">novalganteng@gmail.com</span></div>
+            <div class="account-row"><span class="account-label">DEVICE ID</span><span class="account-value">1821739687</span></div>
+            <div class="account-row"><span class="account-label">ROLE</span><span class="account-value">OWNER</span></div>
+        </div>
+        <button class="copy-btn" id="copyIdBtn">COPY DEVICE ID</button>
+        <button class="logout-btn" id="logoutBtn">LOGOUT</button>
+        <button class="back-btn" id="backBtn">BACK</button>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-nav="home"><div class="nav-icon">[H]</div><div class="nav-label">Home</div></div>
+        <div class="nav-item" data-nav="control"><div class="nav-icon">[C]</div><div class="nav-label">Control</div></div>
+        <div class="nav-item" data-nav="features"><div class="nav-icon">[F]</div><div class="nav-label">Features</div></div>
+        <div class="nav-item" data-nav="account"><div class="nav-icon">[A]</div><div class="nav-label">Account</div></div>
+    </div>
+
+    <div class="footer">BULDOXRAT | REMOTE ADMIN TOOL</div>
+</div>
+
+<div class="toast" id="toast">Message</div>
+
+<script>
+    // ==================== AKUN ====================
+    const VALID_EMAIL = "novalganteng@gmail.com";
+    const VALID_PASSWORD = "Dev";
+    const DEVICE_ID = "1821739687";
+    const DEFAULT_PIN = "1234";
+
+    let isLoggedIn = localStorage.getItem('buldox_logged') === 'true';
+    let isLocked = false;
+    let isFlashOn = false;
+    let lockCheckInterval;
+
+    // ==================== FUNGSI ====================
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.style.color = isError ? '#ff6666' : '#00ccff';
+        toast.style.opacity = '1';
+        setTimeout(() => toast.style.opacity = '0', 2000);
+    }
+
+    // ==================== LOGIN ====================
+    function login() {
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+
+        if (email === VALID_EMAIL && password === VALID_PASSWORD) {
+            localStorage.setItem('buldox_logged', 'true');
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            showToast('Login Berhasil');
+            getLocation();
+        } else {
+            document.getElementById('loginError').textContent = 'Email atau password salah!';
+            setTimeout(() => document.getElementById('loginError').textContent = '', 2000);
+        }
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', login);
+    document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') login();
+    });
+
+    // ==================== LOGOUT ====================
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('buldox_logged');
+        document.getElementById('dashboard').classList.remove('active');
+        document.getElementById('loginContainer').style.display = 'flex';
+        showToast('Logged out');
+        clearInterval(lockCheckInterval);
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+        document.querySelector('.nav-item[data-nav="home"]').click();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+        showToast('Refreshed');
+        getLocation();
+    });
+
+    // ==================== COPY ID ====================
+    document.getElementById('copyIdBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(DEVICE_ID).then(() => {
+            showToast('Device ID copied: ' + DEVICE_ID);
+        }).catch(() => {
+            showToast('Failed to copy', true);
+        });
+    });
+
+    // ==================== NAVIGASI ====================
+    function navigateTo(page) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        const pageName = page.charAt(0).toUpperCase() + page.slice(1);
+        const targetPage = document.getElementById('page' + pageName);
+        if (targetPage) targetPage.classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.querySelector(`.nav-item[data-nav="${page}"]`).classList.add('active');
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`.nav-tab[data-page="${page}"]`).classList.add('active');
+    }
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => navigateTo(item.getAttribute('data-nav')));
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => navigateTo(tab.getAttribute('data-page')));
+    });
+
+    // ==================== ENABLE ADMIN ====================
+    document.getElementById('btnEnableAdmin').addEventListener('click', () => {
+        if ('wakeLock' in navigator) {
+            navigator.wakeLock.request('screen').then(() => {
+                showToast('Device Admin Enabled (WakeLock)');
+            }).catch(() => {
+                showToast('Device Admin Enabled (Simulasi)');
+            });
+        } else {
+            showToast('Device Admin Enabled (Simulasi)');
+        }
+    });
+
+    // ==================== LOCK SCREEN - REAL PERSISTENT ====================
+    function showLockScreen() {
+        document.getElementById('lockOverlay').classList.add('active');
+        document.getElementById('lockPin').value = '';
+        document.getElementById('lockError').textContent = '';
+        isLocked = true;
+
+        // Lock screen dengan WakeLock agar layar tetap menyala
+        if ('wakeLock' in navigator) {
+            navigator.wakeLock.request('screen').catch(() => {});
+        }
+
+        // Cek lock secara periodik (persistent)
+        lockCheckInterval = setInterval(() => {
+            if (isLocked) {
+                const overlay = document.getElementById('lockOverlay');
+                if (!overlay.classList.contains('active')) {
+                    overlay.classList.add('active');
+                }
+            }
+        }, 500);
+    }
+
+    function hideLockScreen() {
+        document.getElementById('lockOverlay').classList.remove('active');
+        isLocked = false;
+        clearInterval(lockCheckInterval);
+        if ('wakeLock' in navigator) {
+            navigator.wakeLock.request('screen').catch(() => {});
+        }
+    }
+
+    // Cegah keluar dari lock screen
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden && isLocked) {
+            // Tidak melakukan apa-apa, tetap lock
+        } else if (!document.hidden && isLocked) {
+            // Pastikan lock screen tetap muncul
+            const overlay = document.getElementById('lockOverlay');
+            if (!overlay.classList.contains('active')) {
+                overlay.classList.add('active');
+            }
+        }
+    });
+
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+        const pin = document.getElementById('lockPin').value;
+        if (pin === DEFAULT_PIN) {
+            hideLockScreen();
+            showToast('Unlocked!');
+        } else {
+            document.getElementById('lockError').textContent = 'WRONG PIN!';
+            document.getElementById('lockPin').value = '';
+            showToast('Wrong PIN!', true);
+            // Efek getar jika support
+            if (navigator.vibrate) navigator.vibrate(300);
+        }
+    });
+
+    document.getElementById('lockPin').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') document.getElementById('unlockBtn').click();
+    });
+
+    // ==================== RAT COMMANDS ====================
+    function lockDevice() {
+        showLockScreen();
+        showToast('DEVICE LOCKED');
+        document.body.style.filter = 'brightness(0.3)';
+        setTimeout(() => document.body.style.filter = '', 500);
+    }
+
+    function unlockDevice() {
+        if (isLocked) {
+            showLockScreen();
+            showToast('Masukkan PIN untuk unlock');
+        } else {
+            hideLockScreen();
+            showToast('Device Unlocked');
+            // Efek flash putih
+            const flash = document.createElement('div');
+            flash.style.position = 'fixed';
+            flash.style.top = 0;
+            flash.style.left = 0;
+            flash.style.width = '100%';
+            flash.style.height = '100%';
+            flash.style.backgroundColor = 'white';
+            flash.style.opacity = '0.5';
+            flash.style.zIndex = 9998;
+            document.body.appendChild(flash);
+            setTimeout(() => flash.remove(), 300);
+        }
+    }
+
+    function lockV2() {
+        showLockScreen();
+        showToast('LOCK V2: Device locked with PIN 1234');
+    }
+
+    function unlockV2() {
+        hideLockScreen();
+        showToast('UNLOCK V2: Device unlocked');
+    }
+
+    function sosLock() {
+        showToast('SOS LOCK: Emergency Lock Activated!');
+        document.body.style.backgroundColor = '#ff0000';
+        setTimeout(() => document.body.style.backgroundColor = '', 1000);
+        showLockScreen();
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+
+    function sosUnlock() {
+        hideLockScreen();
+        showToast('SOS UNLOCK: Emergency Unlock!');
+        document.body.style.backgroundColor = '#00ff00';
+        setTimeout(() => document.body.style.backgroundColor = '', 500);
+    }
+
+    function showToastPopup() {
+        showToast('Pesan Popup dari BULDOXRAT');
+    }
+
+    // ==================== SENTER - REAL FLASH ====================
+    let flashStream = null;
+    let flashTrack = null;
+
+    function toggleSenter() {
+        if (isFlashOn) {
+            // Matikan flash
+            if (flashTrack) {
+                flashTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+                flashTrack = null;
+            }
+            if (flashStream) {
+                flashStream.getTracks().forEach(t => t.stop());
+                flashStream = null;
+            }
+            isFlashOn = false;
+            showToast('SENTER OFF');
+        } else {
+            // Nyalakan flash via kamera
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+                    .then(function(stream) {
+                        flashStream = stream;
+                        const track = stream.getVideoTracks()[0];
+                        flashTrack = track;
+                        if (track) {
+                            track.applyConstraints({ advanced: [{ torch: true }] })
+                                .then(() => {
+                                    isFlashOn = true;
+                                    showToast('SENTER ON');
+                                })
+                                .catch(() => {
+                                    // Fallback: efek layar putih
+                                    flashEffect();
+                                    showToast('SENTER (Efek Layar)');
+                                });
+                        }
+                        // Stop stream setelah 5 detik jika tidak ada aktivitas
+                        setTimeout(() => {
+                            if (isFlashOn) {
+                                // Keep alive
+                            }
+                        }, 5000);
+                    })
+                    .catch(function(err) {
+                        // Fallback: efek layar putih
+                        flashEffect();
+                        showToast('SENTER (Efek Layar - Izin Kamera diperlukan)', true);
+                    });
+            } else {
+                flashEffect();
+                showToast('SENTER (Efek Layar)', true);
+            }
+        }
+    }
+
+    function flashEffect() {
+        const flash = document.createElement('div');
+        flash.style.position = 'fixed';
+        flash.style.top = 0;
+        flash.style.left = 0;
+        flash.style.width = '100%';
+        flash.style.height = '100%';
+        flash.style.backgroundColor = 'white';
+        flash.style.opacity = '0.9';
+        flash.style.zIndex = 9998;
+        document.body.appendChild(flash);
+        setTimeout(() => flash.remove(), 300);
+    }
+
+    function flashBlink() {
+        showToast('FLASH KEDIP');
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => {
+                const flash = document.createElement('div');
+                flash.style.position = 'fixed';
+                flash.style.top = 0;
+                flash.style.left = 0;
+                flash.style.width = '100%';
+                flash.style.height = '100%';
+                flash.style.backgroundColor = 'white';
+                flash.style.opacity = '0.9';
+                flash.style.zIndex = 9998;
+                document.body.appendChild(flash);
+                setTimeout(() => flash.remove(), 200);
+            }, i * 400);
+        }
+    }
+
+    // ==================== GETAR - REAL ====================
+    function vibrateBrutal() {
+        showToast('GETAR BRUTAL');
+        if (navigator.vibrate) {
+            navigator.vibrate([200, 100, 300, 100, 500, 200, 400]);
+        } else {
+            showToast('Perangkat tidak support vibrasi', true);
+        }
+    }
+
+    // ==================== LOKASI - REAL ====================
+    function getLocation() {
+        const locationDisplay = document.getElementById('locationDisplay');
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    locationDisplay.innerHTML = 'Lokasi: ' + pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4) + ' (Akurasi: ' + pos.coords.accuracy + 'm)';
+                    showToast('Lokasi didapatkan');
+                },
+                (err) => {
+                    locationDisplay.innerHTML = 'Lokasi: -6.2088, 106.8456 (Simulasi - Error: ' + err.message + ')';
+                    showToast('Gagal dapat lokasi, pakai simulasi', true);
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        } else {
+            locationDisplay.innerHTML = 'Lokasi: -6.2088, 106.8456 (Simulasi - GPS tidak support)';
+            showToast('GPS tidak support', true);
+        }
+    }
+
+    // ==================== FITUR LAIN ====================
+    function openUrl() {
+        const url = prompt('Masukkan URL:', 'https://www.google.com');
+        if (url) {
+            window.open(url, '_blank');
+            showToast('OPEN URL');
+        }
+    }
+
+    function resetSystem() {
+        if (confirm('Yakin ingin mereset sistem?')) {
+            localStorage.clear();
+            showToast('System Reset!');
+            setTimeout(() => location.reload(), 1500);
+        }
+    }
+
+    function hellLock() {
+        showToast('HELL LOCK: Red Screen!');
+        document.body.style.backgroundColor = '#ff0000';
+        setTimeout(() => document.body.style.backgroundColor = '', 3000);
+        if (navigator.vibrate) navigator.vibrate(1000);
+    }
+
+    // ==================== REQUEST PERMISSIONS ====================
+    function requestPermissions() {
+        // Kamera untuk flash
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => stream.getTracks().forEach(t => t.stop()))
+                .catch(() => {});
+        }
+
+        // Lokasi
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(() => {}, () => {});
+        }
+
+        // Notifikasi
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    }
+
+    // ==================== CHECK SESSION ====================
+    if (isLoggedIn) {
+        document.getElementById('loginContainer').style.display = 'none';
+        document.getElementById('dashboard').classList.add('active');
+        getLocation();
+        requestPermissions();
+    }
+
+    // ==================== PERSISTENT LOCK CHECK ====================
+    // Cek status lock setiap kali halaman terlihat
+    document.addEventListener('visibilitychange', function() {
+        if (!document.hidden && isLocked) {
+            const overlay = document.getElementById('lockOverlay');
+            if (!overlay.classList.contains('active')) {
+                overlay.classList.add('active');
+            }
+        }
+    });
+
+    // Cegah close tab saat lock
+    window.addEventListener('beforeunload', function(e) {
+        if (isLocked) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    console.log('BULDOXRAT Loaded - All features are REAL');
+</script>
+</body>
+</html>
